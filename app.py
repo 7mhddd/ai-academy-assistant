@@ -1,4 +1,5 @@
 import os
+import time
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -6,7 +7,9 @@ from google.genai import types
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-# ---- Tools (same as Lesson 9) ----
+
+
+# ---- Tools ----
 def get_course_price(course_name: str) -> str:
     """Get the price of a course at Al-Noor Academy.
     Courses: Python, AI Engineering, Web Development."""
@@ -61,10 +64,23 @@ if question:
     with st.chat_message("user"):
         st.write(question)
 
-    # Get and show the AI's answer
+    # Get the AI's answer, retrying if Google is busy
     with st.chat_message("assistant"):
+        answer = None
         with st.spinner("Thinking..."):
-            response = st.session_state.chat.send_message(question)
-        st.write(response.text)
+            for attempt in range(3):          # try up to 3 times
+                try:
+                    response = st.session_state.chat.send_message(question)
+                    answer = response.text
+                    break                     # it worked, stop trying
+                except Exception:
+                    time.sleep(3)             # wait 3 seconds, then try again
 
-    st.session_state.messages.append({"role": "assistant", "text": response.text})
+        if answer is None:
+            answer = "Sorry, the AI service is busy right now. Please try again in a minute."
+
+        st.write(answer)
+
+    st.session_state.messages.append({"role": "assistant", "text": answer})
+
+#https://ai-academy-assistant-imp017.streamlit.app/
