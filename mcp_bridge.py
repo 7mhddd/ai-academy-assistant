@@ -17,6 +17,7 @@ MCP_SERVERS = {
         command=sys.executable,
         args=[os.path.join(BASE, "price_server.py")],
     ),
+    "other": StdioServerParameters(command=sys.executable, args=[os.path.join(BASE, "other_server.py")]),
 }
 
 
